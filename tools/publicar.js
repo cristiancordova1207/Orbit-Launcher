@@ -16,7 +16,7 @@ const step = (t) => console.log(`\n=== ${t}`);
 const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 step(`Compilando ${VERSION}`);
-const rc = spawnSync('robocopy', [ROOT, B, '/MIR', '/XD', 'dist', '.git', '/NFL', '/NDL', '/NJH', '/NJS', '/NP']).status;
+const rc = spawnSync('robocopy', [ROOT, B, '/MIR', '/XD', path.join(ROOT, 'dist'), path.join(ROOT, '.git'), '/NFL', '/NDL', '/NJH', '/NJS', '/NP']).status;
 if (rc >= 8) throw new Error('robocopy falló: ' + rc);
 fs.rmSync(path.join(B, 'dist'), { recursive: true, force: true });
 if (spawnSync('npx', ['electron-builder', '--win', 'nsis'], { cwd: B, stdio: 'inherit', shell: true }).status) throw new Error('electron-builder falló');
