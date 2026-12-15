@@ -34,7 +34,6 @@ input, textarea { user-select: text; }
   background: radial-gradient(circle at 34% 28%, #b3a8ff 0%, #7b6cf6 38%, #5443d6 72%, #4334b8 100%);
   box-shadow: inset -8px -12px 22px rgba(20, 10, 80, .35), inset 6px 8px 16px rgba(255, 255, 255, .28), 0 14px 40px rgba(108, 92, 231, .45);
 }
-.orb::after { content: ""; position: absolute; inset: auto 8% -6% 8%; height: 18%; border-radius: 50%; background: #4b3cc9; z-index: -1; filter: blur(.5px); }
 .orb.sm { width: 40px; height: 40px; }
 .orb.lg { width: 76px; height: 76px; animation: float 6s ease-in-out infinite; }
 .hexmark { width: 42%; height: 46%; clip-path: url(#hex); background: linear-gradient(160deg, #fff, #dcd8ff 60%, #b9b2f2); filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }

@@ -13,7 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function snapshot(running = []) {
   const set = new Set(running);
   return {
-    settings: core.db.settings,
+    settings: (({ commonPassword, ...s }) => ({ ...s, hasCommonPassword: !!commonPassword }))(core.db.settings),
     lists: core.db.lists,
     profiles: core.db.profiles.map(({ password, ...p }) => ({
       ...p,
@@ -78,6 +78,9 @@ const handlers = {
   'list:create': (name) => core.createList(name).id,
   'list:rename': (id, name) => core.renameList(id, name),
   'list:delete': (id) => core.deleteList(id),
+  'password:setCommon': (pw) => core.setCommonPassword(pw),
+  'password:revealCommon': () => core.revealCommonPassword(),
+  'password:applyCommon': () => core.applyCommonPassword(),
   'settings:set': (patch) => {
     const allowed = ['chromiumPath', 'profilesRoot', 'launchDelay', 'maxOpen', 'minimizeOnLaunch', 'startWithWindows', 'view', 'sort'];
     for (const k of allowed) if (k in patch) core.db.settings[k] = patch[k];

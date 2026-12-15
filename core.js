@@ -160,6 +160,8 @@ class Core {
       order: this.db.profiles.length, createdAt: Date.now(), lastUsed: null,
     };
     this.db.profiles.push(p);
+    // sin contraseña propia: hereda la común de Configuración (ya va cifrada)
+    if (!data.password && this.db.settings.commonPassword) p.password = this.db.settings.commonPassword;
     this.updateProfile(p.id, data); // guarda
     return p;
   }
@@ -172,6 +174,23 @@ class Core {
     if (data.avatarSource) this.setAvatar(id, data.avatarSource);
     this.save();
     return p;
+  }
+
+  // Contraseña común: se cifra igual que las de los perfiles. Vacía = desactivada.
+  setCommonPassword(pw) {
+    this.db.settings.commonPassword = pw ? this.encrypt(pw) : null;
+    this.save();
+  }
+  revealCommonPassword() {
+    const c = this.db.settings.commonPassword;
+    return c ? this.decrypt(c) : '';
+  }
+  applyCommonPassword() {
+    const c = this.db.settings.commonPassword;
+    if (!c) throw new Error('Primero guarda una contraseña común');
+    for (const p of this.db.profiles) p.password = c;
+    this.save();
+    return this.db.profiles.length;
   }
 
   revealPassword(id) {

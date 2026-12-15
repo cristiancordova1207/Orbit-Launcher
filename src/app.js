@@ -200,6 +200,12 @@ function renderSettings() {
     <div class="panel"><h3>${ic('gear')}Comportamiento</h3>
       ${sw('minimizeOnLaunch', 'Minimizar al abrir Chromium', 'El launcher se minimiza al pulsar Launch')}
       ${sw('startWithWindows', 'Iniciar con Windows', 'Abre el launcher al iniciar sesión (solo versión instalada)')}</div>
+    <div class="panel"><h3>${ic('key')}Contraseña para todos</h3>
+      <p>Se pone sola en cada perfil nuevo que crees sin contraseña propia. Va cifrada en este PC y es solo de referencia: nunca se escribe en páginas web.</p>
+      <div class="gen"><input class="input" id="commonPw" type="password" placeholder="${s.hasCommonPassword ? '•••••••• (guardada)' : 'Escribe o genera una contraseña'}" autocomplete="off">
+        <button type="button" data-gen="eyeCommon" title="Mostrar">${ic('eye')}</button><button type="button" data-gen="diceCommon" title="Generar contraseña segura">${ic('dice')}</button></div>
+      <div class="btns"><button class="btn primary sm" data-act="saveCommonPw">Guardar</button>
+        ${s.hasCommonPassword ? `<button class="btn ghost sm" data-act="applyCommonPw">Aplicar a todos los perfiles (${S.profiles.length})</button><button class="btn ghost sm" data-act="clearCommonPw">Quitar</button>` : ''}</div></div>
     <div class="panel"><h3>${ic('download')}Copias de seguridad</h3>
       <p>Guarda en un .zip los perfiles (cookies, sesiones, contraseñas del navegador), fotos y listas. Se excluyen las cachés. Cierra los navegadores antes.</p>
       <div class="btns"><button class="btn primary sm" data-act="backup">Crear copia</button><button class="btn ghost sm" data-act="restore">Restaurar desde copia…</button></div></div>
@@ -254,7 +260,7 @@ function profileForm(p) {
         <label class="field full"><span>Nombre del perfil *</span><input name="name" value="${esc(d.name)}" required maxlength="80" placeholder="Ej. Discord principal"></label>
         <label class="field"><span>Nombre de usuario</span><div class="gen"><input name="username" value="${esc(d.username)}" maxlength="32" placeholder="usuario"><button type="button" data-gen="username" title="Generar usuario">${ic('dice')}</button></div></label>
         <label class="field"><span>Correo electrónico</span><div class="gen"><input name="email" type="email" value="${esc(d.email)}" maxlength="120" placeholder="correo@ejemplo.com"><button type="button" data-gen="email" title="Generar correo">${ic('dice')}</button></div></label>
-        <label class="field"><span>Contraseña (opcional, cifrada)</span><div class="gen"><input name="password" type="password" placeholder="${d.hasPassword ? '•••••• (vacío = conservar)' : 'Solo como referencia'}"><button type="button" data-gen="eye" title="Mostrar u ocultar">${ic('eye')}</button><button type="button" data-gen="password" title="Generar contraseña segura">${ic('dice')}</button></div></label>
+        <label class="field"><span>Contraseña (opcional, cifrada)</span><div class="gen"><input name="password" type="password" placeholder="${d.hasPassword ? '•••••• (vacío = conservar)' : S.settings.hasCommonPassword ? 'Vacío = contraseña común' : 'Solo como referencia'}"><button type="button" data-gen="eye" title="Mostrar u ocultar">${ic('eye')}</button><button type="button" data-gen="password" title="Generar contraseña segura">${ic('dice')}</button></div></label>
         <label class="field"><span>Lista</span><select name="listId"><option value="">Sin lista</option>${S.lists.map((l) => `<option value="${l.id}" ${l.id === d.listId ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
         <label class="field full"><span>Páginas de inicio (una por línea, cada una en su pestaña)</span><textarea name="startUrl" class="urls" placeholder="https://discord.com/app&#10;https://mail.google.com">${esc(d.startUrl)}</textarea></label>
         <label class="field full"><span>Descripción</span><textarea name="description" maxlength="500">${esc(d.description)}</textarea></label>
@@ -443,6 +449,21 @@ load();
   async pickRoot() { if (await call('pick:folder')) load(); },
   dataDir: () => call('app:dataDir'),
   async backup() { const f = await call('backup:create'); if (f) toast('Copia guardada'); },
+  async saveCommonPw() {
+    const v = $('#commonPw').value;
+    if (!v) return toast('Escribe una contraseña primero', 'err');
+    await call('password:setCommon', v);
+    toast('Contraseña común guardada: se usará en los perfiles nuevos');
+    load();
+  },
+  async applyCommonPw() {
+    const ok = await confirmBox({ title: '¿Poner la contraseña común en todos?', text: `Se sustituirá la contraseña guardada de los ${S.profiles.length} perfiles.`, ok: 'Aplicar a todos', danger: false });
+    if (!ok) return;
+    const n = await call('password:applyCommon');
+    toast(`Contraseña común puesta en ${n} perfiles`);
+    load();
+  },
+  async clearCommonPw() { await call('password:setCommon', ''); toast('Contraseña común quitada'); load(); },
   async restore() {
     const ok = await confirmBox({ title: '¿Restaurar una copia?', text: 'Los perfiles de la copia sustituirán a los que tengan el mismo origen. El resto se conserva.', ok: 'Elegir copia…', danger: false });
     if (!ok) return;
@@ -473,6 +494,15 @@ document.addEventListener('click', async (e) => {
 
 $('#q').addEventListener('input', (e) => { query = e.target.value.trim(); render(); });
 $('#sort').addEventListener('change', (e) => { S.settings.sort = e.target.value; render(); call('settings:set', { sort: S.settings.sort }); });
+$('#content').addEventListener('click', async (e) => { // ojo y dado de la contraseña común
+  const g = e.target.closest('[data-gen]')?.dataset.gen, inp = $('#commonPw');
+  if (!g || !inp) return;
+  if (g === 'diceCommon') { inp.value = genPassword(); inp.type = 'text'; }
+  if (g === 'eyeCommon') {
+    if (!inp.value && S.settings.hasCommonPassword) inp.value = await call('password:revealCommon');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+});
 $('#content').addEventListener('change', async (e) => {
   const t = e.target;
   if (t.dataset.set) { await call('settings:set', { [t.dataset.set]: t.checked }); S.settings[t.dataset.set] = t.checked; toast('Guardado'); }
