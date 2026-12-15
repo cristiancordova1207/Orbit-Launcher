@@ -319,6 +319,8 @@ api.call('app:version').then((v) => ($('#version').textContent = 'v' + v));
 load();
     } catch { $('#save', m).disabled = false; }
   };
+  // perfil nuevo: la contraseña común ya aparece puesta (se puede cambiar o ver con el ojo)
+  if (isNew && S.settings.hasCommonPassword) call('password:revealCommon').then((v) => { if (!f.password.value) f.password.value = v; });
   f.name.focus();
 }
 
