@@ -134,7 +134,7 @@ select option { background: #24253b; }
 /* ---------- vista de lista ---------- */
 .rows { display: flex; flex-direction: column; gap: 10px; }
 .row {
-  --c: #7b6cf6; display: grid; grid-template-columns: 18px auto minmax(140px, 1.2fr) minmax(140px, 1.2fr) 150px 334px;
+  --c: #7b6cf6; display: grid; grid-template-columns: 18px auto minmax(140px, 1.2fr) minmax(140px, 1.2fr) 150px 376px;
   align-items: center; gap: 16px; padding: 14px 16px 14px 12px; border-radius: var(--r);
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 9%, transparent), var(--glass) 40%);
   border: 1px solid var(--line); transition: border-color .2s, background .2s, transform .25s var(--ease); animation: rise .35s var(--ease) both;
@@ -270,7 +270,7 @@ select option { background: #24253b; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.15); border-top-color: var(--lav); animation: spin .8s linear infinite; }
 
 @media (max-width: 1180px) {
-  .row { grid-template-columns: 18px auto minmax(120px, 1fr) 130px 334px; }
+  .row { grid-template-columns: 18px auto minmax(120px, 1fr) 130px 376px; }
   .row .mail { display: none; }
   .hero-actions .btn span { display: none; }
 }

@@ -145,6 +145,7 @@ function row(p, i) {
     <div class="actions">
       <button class="icon-btn sm ${p.favorite ? 'fav' : ''}" data-act="fav" data-id="${p.id}" title="Favorito">${ic('star')}</button>
       <button class="icon-btn sm" data-act="info" data-id="${p.id}" title="Más información">${ic('info')}</button>
+      <button class="icon-btn sm" data-act="quickclip" data-id="${p.id}" title="Enviar cuenta al celular (QuickClip)">${ic('phone')}</button>
       <button class="icon-btn sm" data-act="edit" data-id="${p.id}" title="Editar">${ic('edit')}</button>
       <button class="icon-btn sm" data-act="menu" data-id="${p.id}" title="Opciones">${ic('more')}</button>
       ${launchBtn(p, true)}
@@ -154,7 +155,7 @@ function row(p, i) {
 
 function card(p, i) {
   return `<div class="card ${p.running ? 'on' : ''}" ${p.running ? 'title="Clic para traer este navegador al frente"' : ''} draggable="${manual()}" data-id="${p.id}" style="--c:${esc(p.color)};animation-delay:${Math.min(i, 16) * 25}ms">
-    <div class="corner l"><button class="icon-btn ${p.favorite ? 'fav' : ''}" data-act="fav" data-id="${p.id}" title="Favorito">${ic('star')}</button></div>
+    <div class="corner l"><button class="icon-btn ${p.favorite ? 'fav' : ''}" data-act="fav" data-id="${p.id}" title="Favorito">${ic('star')}</button><button class="icon-btn" data-act="quickclip" data-id="${p.id}" title="Enviar cuenta al celular (QuickClip)">${ic('phone')}</button></div>
     <div class="corner r"><button class="icon-btn" data-act="edit" data-id="${p.id}" title="Editar">${ic('edit')}</button><button class="icon-btn" data-act="menu" data-id="${p.id}" title="Opciones">${ic('more')}</button></div>
     ${avatar(p)}
     <b>${esc(p.name)}</b>
