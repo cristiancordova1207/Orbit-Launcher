@@ -1,5 +1,6 @@
 // Envía una cuenta a QuickClip (programa del PC que la reenvía al celular).
-// Contrato propuesto a QuickClip: POST local con token de %APPDATA%\QuickClip\local-token.txt.
+// Contrato de QuickClip: POST solo en 127.0.0.1 con el token de %APPDATA%\QuickClip\local-token.txt.
+// 200 = en cola: el celular la recoge la próxima vez que QuickClip esté abierto allí (hasta 30 min).
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -21,7 +22,8 @@ function sendAccount(account) {
       res.on('end', () => {
         let j = {};
         try { j = JSON.parse(txt); } catch {}
-        if (res.statusCode === 200) return resolve(true);
+        if (res.statusCode === 200) return resolve({ queued: !!j.queued });
+        if (res.statusCode === 400) return reject(new Error('El perfil necesita usuario, correo o contraseña para enviarlo'));
         if (res.statusCode === 401) return reject(new Error('QuickClip rechazó la conexión (token). Reinicia QuickClip.'));
         if (j.error === 'no_device') return reject(new Error('No hay ningún celular conectado a QuickClip'));
         reject(new Error('QuickClip respondió ' + res.statusCode + (j.error ? ': ' + j.error : '')));

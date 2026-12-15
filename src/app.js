@@ -372,8 +372,8 @@ const actions = {
   async quickclip(id) {
     const p = P(id);
     if (!p.hasPassword) toast('Este perfil no tiene contraseña guardada: se envía sin ella', 'err');
-    await call('quickclip:send', id);
-    toast(`Cuenta «${p.name}» enviada a tu celular`);
+    const r = await call('quickclip:send', id);
+    toast(r.queued ? `«${p.name}» lista: abre QuickClip en el celular para recibirla` : `Cuenta «${p.name}» enviada a tu celular`);
   },
   async fav(id) { const p = P(id); p.favorite = !p.favorite; render(); await call('profile:update', id, { favorite: p.favorite }); },
   async photo(id) { const r = await call('pick:image'); if (r) { await call('profile:update', id, { avatarSource: r.path }); load(); } },
