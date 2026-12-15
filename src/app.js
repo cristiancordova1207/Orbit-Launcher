@@ -325,6 +325,47 @@ load();
   f.name.focus();
 }
 
+// Tipo de cuenta para QuickClip: el celular la guarda en el grupo de ese nombre.
+const ACCOUNT_TYPES = [['discord', 'Discord', '#5865f2'], ['google', 'Google / Gmail', '#ea4335'], ['steam', 'Steam', '#66c0f4'],
+  ['epic', 'Epic Games', '#a0a0b8'], ['riot', 'Riot', '#ff4655'], ['roblox', 'Roblox', '#e2e2e2'], ['microsoft', 'Microsoft', '#00a4ef'], ['tiktok', 'TikTok', '#fe2c55']];
+function guessType(p) {
+  if (p.accountType) return p.accountType;
+  const u = `${p.startUrl} ${p.email}`.toLowerCase();
+  const hit = [['discord', 'discord'], ['google', 'google|gmail|youtube'], ['steam', 'steam'], ['epic', 'epicgames'], ['riot', 'riotgames|leagueoflegends|valorant'],
+    ['roblox', 'roblox'], ['microsoft', 'outlook|hotmail|live\\.com|microsoft|xbox'], ['tiktok', 'tiktok']].find(([, re]) => new RegExp(re).test(u));
+  return hit ? hit[0] : localStorage.lastAccountType || 'discord';
+}
+function pickAccountType(p) {
+  return new Promise((resolve) => {
+    const cur = guessType(p);
+    const known = ACCOUNT_TYPES.some(([t]) => t === cur);
+    const m = modal(`<div class="modal-head"><button class="icon-btn sm x" data-x>${ic('x')}</button><h2>Enviar a tu celular</h2>
+        <p>«${esc(p.name)}» se guardará en QuickClip, en el grupo de cuentas que elijas.</p></div>
+      <div class="modal-body"><div class="types">${ACCOUNT_TYPES.map(([t, label, c]) =>
+        `<button type="button" data-t="${t}" class="${t === cur ? 'on' : ''}" style="--tc:${c}"><i></i>${label}</button>`).join('')}
+        <button type="button" data-t="" class="${known ? '' : 'on'}" style="--tc:#b8afff"><i></i>Otra…</button></div>
+        <input class="input" id="otherType" placeholder="Nombre de la app (ej. Instagram)" value="${known ? '' : esc(cur)}" ${known ? 'hidden' : ''} maxlength="40"></div>
+      <div class="modal-foot"><button class="btn ghost" data-x>Cancelar</button><button class="btn primary" id="sendOk">${ic('phone')}Enviar cuenta</button></div>`, 'sm');
+    let sel = known ? cur : '';
+    const done = (v) => { closeModal(); resolve(v); };
+    m.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => done(null)));
+    $('.types', m).onclick = (e) => {
+      const b = e.target.closest('[data-t]');
+      if (!b) return;
+      sel = b.dataset.t;
+      m.querySelectorAll('.types button').forEach((x) => x.classList.toggle('on', x === b));
+      $('#otherType', m).hidden = sel !== '';
+      if (sel === '') $('#otherType', m).focus();
+    };
+    $('#sendOk', m).onclick = () => {
+      const t = (sel || $('#otherType', m).value).trim().toLowerCase();
+      if (!t) return $('#otherType', m).focus();
+      localStorage.lastAccountType = t;
+      done(t);
+    };
+  });
+}
+
 function infoBox(p) {
   const fmt = (t) => (t ? new Date(t).toLocaleString('es') : '—');
   const m = modal(`<div class="modal-head"><button class="icon-btn sm x" data-x>${ic('x')}</button><div class="pick-avatar">${avatar(p)}</div>
@@ -380,8 +421,11 @@ const actions = {
   async focus(id) { if (!(await call('profile:focus', id))) toast('No se encontró la ventana de ese navegador', 'err'); },
   async quickclip(id) {
     const p = P(id);
+    const type = await pickAccountType(p);
+    if (!type) return;
     if (!p.hasPassword) toast('Este perfil no tiene contraseña guardada: se envía sin ella', 'err');
-    const r = await call('quickclip:send', id);
+    const r = await call('quickclip:send', id, type);
+    p.accountType = type;
     toast(r.queued ? `«${p.name}» lista: abre QuickClip en el celular para recibirla` : `Cuenta «${p.name}» enviada a tu celular`);
   },
   async fav(id) { const p = P(id); p.favorite = !p.favorite; render(); await call('profile:update', id, { favorite: p.favorite }); },

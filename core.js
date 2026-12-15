@@ -9,7 +9,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (p) => path.resolve(p).replace(/[\\/]+$/, '').toLowerCase();
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const TAR = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
-const EDITABLE = ['name', 'username', 'email', 'description', 'color', 'startUrl', 'listId', 'favorite'];
+const EDITABLE = ['accountType', 'name', 'username', 'email', 'description', 'color', 'startUrl', 'listId', 'favorite'];
 
 function run(cmd, args) {
   return new Promise((resolve, reject) => {

@@ -301,3 +301,8 @@ select option { background: #24253b; }
 .who b { display: flex; align-items: center; gap: 6px; }
 .who b .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who b .tag { flex: none; margin-left: 0; vertical-align: 0; }
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.types button { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line2); background: rgba(255,255,255,.03); color: var(--muted); font-weight: 600; transition: .2s; }
+.types button i { width: 12px; height: 12px; clip-path: url(#hex); background: var(--tc); flex: none; }
+.types button:hover { color: var(--text); background: rgba(255,255,255,.07); }
+.types button.on { color: var(--text); border-color: color-mix(in srgb, var(--tc) 70%, transparent); background: color-mix(in srgb, var(--tc) 14%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tc) 15%, transparent); }

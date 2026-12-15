@@ -54,9 +54,10 @@ const handlers = {
   },
   'profile:close': (id) => core.close(id),
   'profile:focus': (id) => core.focus(id),
-  'quickclip:send': (id) => {
+  'quickclip:send': (id, type) => {
     const p = core.get(id);
-    return quickclip.sendAccount({ type: 'discord', name: p.name, username: p.username, email: p.email, password: core.revealPassword(id), source: 'Orbit Launcher' });
+    core.updateProfile(id, { accountType: type }); // se recuerda para la próxima vez
+    return quickclip.sendAccount({ type, name: p.name, username: p.username, email: p.email, password: core.revealPassword(id), source: 'Orbit Launcher' });
   },
   'profile:folder': (id) => shell.openPath(core.get(id).dir),
   'profiles:reorder': (ids) => core.reorder(ids),
