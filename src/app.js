@@ -69,6 +69,31 @@ function visible() {
   return ps.sort(by);
 }
 
+// ---------- generadores ----------
+const FIRST = ['lucas', 'mateo', 'sofia', 'valentina', 'diego', 'camila', 'santiago', 'isabella', 'martin', 'lucia', 'daniel', 'emma', 'pablo', 'sara', 'alex', 'nico', 'andres', 'paula', 'hugo', 'elena', 'leo', 'julia', 'adrian', 'marta', 'ivan', 'carla', 'bruno', 'noa', 'gael', 'aitana', 'samuel', 'valeria', 'tomas', 'renata', 'emilio', 'ximena'];
+const LAST = ['garcia', 'lopez', 'martinez', 'sanchez', 'perez', 'gomez', 'ruiz', 'diaz', 'moreno', 'alvarez', 'romero', 'navarro', 'torres', 'ramos', 'vargas', 'castro', 'ortiz', 'rubio', 'molina', 'delgado', 'herrera', 'medina', 'aguilar', 'rojas'];
+const WORDS = ['night', 'pixel', 'shadow', 'frost', 'nova', 'lunar', 'ember', 'echo', 'storm', 'neon', 'cosmic', 'silent', 'swift', 'crimson', 'void', 'blaze', 'zen', 'drift', 'orbit', 'ghost', 'mystic', 'solar', 'velvet', 'atomic'];
+const BEASTS = ['fox', 'wolf', 'owl', 'raven', 'tiger', 'panda', 'hawk', 'lynx', 'koala', 'otter', 'falcon', 'bear', 'cat', 'shark', 'dragon', 'viper', 'moth', 'crow'];
+const rint = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const pick = (a) => a[rint(a.length)];
+function genUsername() { // formato válido en Discord: minúsculas, números, _ y . (2-32)
+  const f = pick(FIRST), l = pick(LAST), w = pick(WORDS), b = pick(BEASTS), n = () => String(rint(90) + 10);
+  return pick([
+    () => f + '.' + l + n(), () => f + l.slice(0, 3) + n(), () => w + b + rint(1000),
+    () => f + '_' + w, () => w + '.' + b, () => f + n() + '_' + b, () => 'its' + f + rint(100),
+  ])().slice(0, 32);
+}
+function genEmail(username) {
+  const base = (username || pick(FIRST) + '.' + pick(LAST)).toLowerCase().replace(/[^a-z0-9.]+/g, '.').replace(/\.{2,}/g, '.').replace(/^\.|\.$/g, '');
+  return `${base}${rint(900) + 100}@${pick(['gmail.com', 'gmail.com', 'outlook.com', 'hotmail.com', 'proton.me'])}`;
+}
+function genPassword(len = 16) {
+  const sets = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%&*?-_'];
+  const chars = sets.map(pick).concat(Array.from({ length: len - sets.length }, () => pick(pick(sets))));
+  for (let i = chars.length - 1; i > 0; i--) { const j = rint(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  return chars.join('');
+}
+
 // ---------- render ----------
 function render() {
   renderNav();
@@ -111,15 +136,16 @@ function launchBtn(p, sm) {
 
 function row(p, i) {
   const ln = view === 'all' || view === 'fav' ? listName(p.listId) : null;
-  return `<div class="row" draggable="${manual()}" data-id="${p.id}" style="--c:${esc(p.color)};animation-delay:${Math.min(i, 12) * 25}ms">
+  return `<div class="row ${p.running ? 'on' : ''}" ${p.running ? 'title="Clic para traer este navegador al frente"' : ''} draggable="${manual()}" data-id="${p.id}" style="--c:${esc(p.color)};animation-delay:${Math.min(i, 12) * 25}ms">
     <span class="grip">${ic('grip')}</span>
     ${avatar(p)}
-    <div class="who"><b>${esc(p.name)}${ln ? `<span class="tag">${esc(ln)}</span>` : ''}</b><small>${p.username ? '@' + esc(p.username) : '—'}</small></div>
+    <div class="who"><b><span class="nm">${esc(p.name)}</span>${ln ? `<span class="tag">${esc(ln)}</span>` : ''}</b><small>${p.username ? '@' + esc(p.username) : '—'}</small></div>
     <span class="mail">${esc(p.email) || '<span style="color:var(--dim)">Sin correo</span>'}</span>
     <div class="status ${p.running ? 'on' : ''}"><span class="s"><i></i>${p.running ? 'Abierto' : 'Cerrado'}</span><small>${ago(p.lastUsed)}</small></div>
     <div class="actions">
       <button class="icon-btn sm ${p.favorite ? 'fav' : ''}" data-act="fav" data-id="${p.id}" title="Favorito">${ic('star')}</button>
       <button class="icon-btn sm" data-act="info" data-id="${p.id}" title="Más información">${ic('info')}</button>
+      <button class="icon-btn sm" data-act="edit" data-id="${p.id}" title="Editar">${ic('edit')}</button>
       <button class="icon-btn sm" data-act="menu" data-id="${p.id}" title="Opciones">${ic('more')}</button>
       ${launchBtn(p, true)}
       <button class="icon-btn sm del" data-act="delete" data-id="${p.id}" title="Eliminar">${ic('trash')}</button>
@@ -127,9 +153,9 @@ function row(p, i) {
 }
 
 function card(p, i) {
-  return `<div class="card ${p.running ? 'on' : ''}" draggable="${manual()}" data-id="${p.id}" style="--c:${esc(p.color)};animation-delay:${Math.min(i, 16) * 25}ms">
+  return `<div class="card ${p.running ? 'on' : ''}" ${p.running ? 'title="Clic para traer este navegador al frente"' : ''} draggable="${manual()}" data-id="${p.id}" style="--c:${esc(p.color)};animation-delay:${Math.min(i, 16) * 25}ms">
     <div class="corner l"><button class="icon-btn ${p.favorite ? 'fav' : ''}" data-act="fav" data-id="${p.id}" title="Favorito">${ic('star')}</button></div>
-    <div class="corner r"><button class="icon-btn" data-act="menu" data-id="${p.id}" title="Opciones">${ic('more')}</button></div>
+    <div class="corner r"><button class="icon-btn" data-act="edit" data-id="${p.id}" title="Editar">${ic('edit')}</button><button class="icon-btn" data-act="menu" data-id="${p.id}" title="Opciones">${ic('more')}</button></div>
     ${avatar(p)}
     <b>${esc(p.name)}</b>
     <div class="u">${p.username ? '@' + esc(p.username) : ''}</div>
@@ -226,15 +252,15 @@ function profileForm(p) {
     <form class="modal-body" id="f" autocomplete="off">
       <div class="form-grid">
         <label class="field full"><span>Nombre del perfil *</span><input name="name" value="${esc(d.name)}" required maxlength="80" placeholder="Ej. Discord principal"></label>
-        <label class="field"><span>Nombre de usuario</span><input name="username" value="${esc(d.username)}" maxlength="80" placeholder="usuario"></label>
-        <label class="field"><span>Correo electrónico</span><input name="email" type="email" value="${esc(d.email)}" maxlength="120" placeholder="correo@ejemplo.com"></label>
-        <label class="field"><span>Contraseña (opcional, cifrada)</span><input name="password" type="password" placeholder="${d.hasPassword ? '•••••• (deja vacío para conservar)' : 'Solo como referencia'}"></label>
+        <label class="field"><span>Nombre de usuario</span><div class="gen"><input name="username" value="${esc(d.username)}" maxlength="32" placeholder="usuario"><button type="button" data-gen="username" title="Generar usuario">${ic('dice')}</button></div></label>
+        <label class="field"><span>Correo electrónico</span><div class="gen"><input name="email" type="email" value="${esc(d.email)}" maxlength="120" placeholder="correo@ejemplo.com"><button type="button" data-gen="email" title="Generar correo">${ic('dice')}</button></div></label>
+        <label class="field"><span>Contraseña (opcional, cifrada)</span><div class="gen"><input name="password" type="password" placeholder="${d.hasPassword ? '•••••• (vacío = conservar)' : 'Solo como referencia'}"><button type="button" data-gen="eye" title="Mostrar u ocultar">${ic('eye')}</button><button type="button" data-gen="password" title="Generar contraseña segura">${ic('dice')}</button></div></label>
         <label class="field"><span>Lista</span><select name="listId"><option value="">Sin lista</option>${S.lists.map((l) => `<option value="${l.id}" ${l.id === d.listId ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
         <label class="field full"><span>Páginas de inicio (una por línea, cada una en su pestaña)</span><textarea name="startUrl" class="urls" placeholder="https://discord.com/app&#10;https://mail.google.com">${esc(d.startUrl)}</textarea></label>
         <label class="field full"><span>Descripción</span><textarea name="description" maxlength="500">${esc(d.description)}</textarea></label>
         <div class="field full"><span>Color identificador</span><div class="swatches" id="sw">${COLORS.map((c) => `<button type="button" style="--sw:${c}" data-c="${c}"></button>`).join('')}<input type="color" value="${esc(color)}" id="cc" title="Color personalizado"></div></div>
       </div>
-      <p class="hint">El correo y el usuario son solo para organizarte: nunca se usan para iniciar sesión automáticamente.${!isNew && d.hasPassword ? ' Deja la contraseña vacía para conservar la actual.' : ''}</p>
+      <p class="hint">El dado genera un usuario, un correo o una contraseña. El correo generado es solo una sugerencia: tienes que crearlo tú. El correo y el usuario son solo para organizarte: nunca se usan para iniciar sesión automáticamente.${!isNew && d.hasPassword ? ' Deja la contraseña vacía para conservar la actual.' : ''}</p>
     </form>
     <div class="modal-foot">${!isNew && d.hasPassword ? '<button class="btn ghost" id="clearPw" style="margin-right:auto">Quitar contraseña</button>' : ''}<button class="btn ghost" data-x>Cancelar</button><button class="btn primary" id="save">${isNew ? ic('plus') + 'Crear perfil' : 'Guardar cambios'}</button></div>`);
   let clearPw = false;
@@ -252,6 +278,15 @@ function profileForm(p) {
   $('#sw', m).onclick = (e) => { if (e.target.dataset.c) { color = e.target.dataset.c; $('#cc', m).value = color; refreshAvatar(); } };
   $('#cc', m).oninput = (e) => { color = e.target.value; refreshAvatar(); };
   f.name.oninput = refreshAvatar;
+  f.onclick = (e) => {
+    const g = e.target.closest('[data-gen]')?.dataset.gen;
+    if (!g) return;
+    if (g === 'eye') return void (f.password.type = f.password.type === 'password' ? 'text' : 'password');
+    if (g === 'username') f.username.value = genUsername();
+    if (g === 'email') f.email.value = genEmail(f.username.value);
+    if (g === 'password') { f.password.value = genPassword(); f.password.type = 'text'; clearPw = false; }
+    f[g].dispatchEvent(new Event('input'));
+  };
   if ($('#clearPw', m)) $('#clearPw', m).onclick = (e) => { clearPw = true; e.target.textContent = 'Se quitará al guardar'; e.target.disabled = true; };
   f.onsubmit = (e) => { e.preventDefault(); $('#save', m).click(); };
   $('#save', m).onclick = async () => {
@@ -294,7 +329,7 @@ function infoBox(p) {
       <dt>Creado</dt><dd>${fmt(p.createdAt)}</dd>
       <dt>Último uso</dt><dd>${fmt(p.lastUsed)}</dd>
       <dt>Carpeta</dt><dd class="path">${esc(p.dir)}</dd></dl></div>
-    <div class="modal-foot"><button class="btn ghost" data-act="folder" data-id="${p.id}">${ic('folder')}Abrir carpeta</button><button class="btn ghost" data-act="edit" data-id="${p.id}">${ic('edit')}Editar</button>${launchBtn(p)}</div>`);
+    <div class="modal-foot"><button class="btn ghost" data-act="quickclip" data-id="${p.id}" style="margin-right:auto">${ic('phone')}Enviar cuenta</button><button class="btn ghost" data-act="folder" data-id="${p.id}">${ic('folder')}Abrir carpeta</button><button class="btn ghost" data-act="edit" data-id="${p.id}">${ic('edit')}Editar</button>${launchBtn(p)}</div>`);
   m.querySelectorAll('[data-x]').forEach((b) => (b.onclick = closeModal));
   if ($('#reveal', m)) $('#reveal', m).onclick = async (e) => { $('#pw', m).textContent = await call('profile:password', p.id); e.currentTarget.remove(); };
 }
@@ -303,12 +338,13 @@ function showMenu(btn, p) {
   const menu = $('#menu');
   const lists = S.lists.filter((l) => l.id !== p.listId);
   menu.innerHTML = `
-    ${p.running ? `<button data-act="close" data-id="${p.id}">${ic('stop')}Cerrar navegador</button>` : `<button data-act="launch" data-id="${p.id}">${ic('play')}Launch</button>`}
+    ${p.running ? `<button data-act="focus" data-id="${p.id}">${ic('up')}Traer al frente</button><button data-act="close" data-id="${p.id}">${ic('stop')}Cerrar navegador</button>` : `<button data-act="launch" data-id="${p.id}">${ic('play')}Launch</button>`}
     <button data-act="info" data-id="${p.id}">${ic('info')}Más información</button>
     <button data-act="edit" data-id="${p.id}">${ic('edit')}Editar / renombrar</button>
     <button data-act="photo" data-id="${p.id}">${ic('image')}Cambiar foto</button>
     <button data-act="fav" data-id="${p.id}">${ic('star')}${p.favorite ? 'Quitar de favoritos' : 'Marcar favorito'}</button>
     <button data-act="folder" data-id="${p.id}">${ic('folder')}Abrir carpeta del perfil</button>
+    <button data-act="quickclip" data-id="${p.id}">${ic('phone')}Enviar cuenta a QuickClip</button>
     ${lists.length || p.listId ? '<hr><div class="sub">Mover a lista</div>' : ''}
     ${lists.map((l) => `<button data-act="move" data-id="${p.id}" data-list="${l.id}"><i class="list-dot"></i>${esc(l.name)}</button>`).join('')}
     ${p.listId ? `<button data-act="move" data-id="${p.id}" data-list="">${ic('x')}Quitar de la lista</button>` : ''}
@@ -332,6 +368,13 @@ const actions = {
     if (r.already) toast('Ese perfil ya está abierto', 'err'); else { toast(`Abriendo ${P(id).name}`); P(id).lastUsed = Date.now(); }
   },
   async close(id) { await call('profile:close', id); },
+  async focus(id) { if (!(await call('profile:focus', id))) toast('No se encontró la ventana de ese navegador', 'err'); },
+  async quickclip(id) {
+    const p = P(id);
+    if (!p.hasPassword) toast('Este perfil no tiene contraseña guardada: se envía sin ella', 'err');
+    await call('quickclip:send', id);
+    toast(`Cuenta «${p.name}» enviada a tu celular`);
+  },
   async fav(id) { const p = P(id); p.favorite = !p.favorite; render(); await call('profile:update', id, { favorite: p.favorite }); },
   async photo(id) { const r = await call('pick:image'); if (r) { await call('profile:update', id, { avatarSource: r.path }); load(); } },
   folder: (id) => call('profile:folder', id),
@@ -411,7 +454,11 @@ load();
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act], [data-view], [data-layout]');
   if (!e.target.closest('#menu') && !e.target.closest('[data-act="menu"]')) hideMenu();
-  if (!el) return;
+  if (!el) {
+    const it = e.target.closest('#content .row.on, #content .card.on');
+    if (it) actions.focus(it.dataset.id).catch(() => {});
+    return;
+  }
   e.stopPropagation();
   if (el.dataset.act) {
     if (el.closest('#menu')) hideMenu();

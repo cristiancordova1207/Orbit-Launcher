@@ -49,6 +49,55 @@ function browserCandidates(extra = []) {
   ];
 }
 
+// PowerShell auxiliar que se compila una sola vez y se queda esperando PIDs por stdin:
+// así traer una ventana al frente es instantáneo en vez de tardar ~1 s por clic.
+const FOCUS_PS = `Add-Type @"
+using System; using System.Text; using System.Runtime.InteropServices;
+public class W {
+  public delegate bool EP(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EP f, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
+  public static bool Focus(uint pid) {
+    IntPtr found = IntPtr.Zero;
+    EnumWindows((h, l) => { // orden Z: la primera es la ventana usada más recientemente
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p != pid || !IsWindowVisible(h) || GetWindowTextLength(h) == 0) return true;
+      var c = new StringBuilder(64); GetClassName(h, c, 64);
+      if (c.ToString() != "Chrome_WidgetWin_1") return true;
+      found = h; return false;
+    }, IntPtr.Zero);
+    if (found == IntPtr.Zero) return false;
+    if (IsIconic(found)) ShowWindow(found, 9);
+    keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero); // Windows solo cede el foco tras una tecla
+    return SetForegroundWindow(found);
+  }
+}
+"@
+while ($null -ne ($l = [Console]::In.ReadLine())) { [Console]::Out.WriteLine([W]::Focus([uint32]$l)) }`;
+let focusProc = null;
+const focusQueue = [];
+function focusWindow(pid) {
+  if (!focusProc || focusProc.exitCode !== null) {
+    focusProc = cp.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', FOCUS_PS], { windowsHide: true });
+    let buf = '';
+    focusProc.stdout.on('data', (d) => {
+      buf += d;
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); focusQueue.shift()?.(line === 'True'); }
+    });
+    focusProc.on('exit', () => { while (focusQueue.length) focusQueue.shift()(false); });
+    focusProc.unref();
+  }
+  return new Promise((resolve) => { focusQueue.push(resolve); focusProc.stdin.write(pid + '\n'); });
+}
+
 class Core {
   constructor(dataDir, { encrypt = (s) => s, decrypt = (s) => s } = {}) {
     this.dataDir = dataDir;
@@ -56,6 +105,7 @@ class Core {
     this.avatarsDir = path.join(dataDir, 'avatars');
     this.browsersDir = path.join(dataDir, 'browsers');
     this.encrypt = encrypt;
+    this.pids = new Map(); // perfil -> pid del proceso principal del navegador
     this.decrypt = decrypt;
     fs.mkdirSync(this.avatarsDir, { recursive: true });
     this.db = this._read();
@@ -225,6 +275,7 @@ class Core {
     const child = cp.spawn(this.browserPath(), args, { detached: true, stdio: 'ignore' });
     child.on('error', () => {});
     child.unref();
+    this.pids.set(id, child.pid);
     p.lastUsed = Date.now();
     this.save();
     return { pid: child.pid };
@@ -243,6 +294,18 @@ class Core {
   }
 
   async close(id) { return this.closeMany([id]); }
+
+  // Trae al frente la ventana del navegador de ese perfil (restaurándola si está minimizada).
+  async focus(id) {
+    const p = this.get(id);
+    if (!(await isRunning(p.dir))) return false;
+    let pid = this.pids.get(id);
+    if (pid && (await focusWindow(pid))) return true;
+    pid = (await this.browserProcesses()).find((x) => x.dir === norm(p.dir))?.pid; // abierto antes de este launcher
+    if (!pid) return false;
+    this.pids.set(id, pid);
+    return focusWindow(pid);
+  }
 
   // Cierre amable (como pulsar la X, guarda la sesión); si en 8 s no cierra, se fuerza.
   async closeMany(ids) {
@@ -316,4 +379,4 @@ class Core {
   }
 }
 
-module.exports = { Core, isRunning, os };
+module.exports = { Core, isRunning, focusWindow };

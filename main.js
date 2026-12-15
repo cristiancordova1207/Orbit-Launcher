@@ -1,7 +1,8 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, safeStorage, Menu } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { Core } = require('./core');
+const { Core, focusWindow } = require('./core');
+const quickclip = require('./quickclip');
 const { checkAndInstall } = require('./updater');
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -52,6 +53,11 @@ const handlers = {
     return r;
   },
   'profile:close': (id) => core.close(id),
+  'profile:focus': (id) => core.focus(id),
+  'quickclip:send': (id) => {
+    const p = core.get(id);
+    return quickclip.sendAccount({ type: 'discord', name: p.name, username: p.username, email: p.email, password: core.revealPassword(id), source: 'Orbit Launcher' });
+  },
   'profile:folder': (id) => shell.openPath(core.get(id).dir),
   'profiles:reorder': (ids) => core.reorder(ids),
   'profiles:launchMany': async (ids) => {
@@ -144,8 +150,10 @@ app.whenReady().then(() => {
     decrypt: (s) => (enc ? safeStorage.decryptString(Buffer.from(s, 'base64')) : ''),
   });
   if (!core.db.settings.chromiumPath) core.detectBrowser();
+  Menu.setApplicationMenu(null);
   createWindow();
   poll();
+  focusWindow(0); // precompila el auxiliar para que el primer clic sea instantáneo
 });
 
 // Los navegadores siguen abiertos aunque se cierre el launcher: son procesos independientes.

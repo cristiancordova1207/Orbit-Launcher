@@ -1,7 +1,7 @@
 {
   "name": "orbit-launcher",
   "productName": "Orbit Launcher",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Administrador de múltiples perfiles Chromium independientes",
   "main": "main.js",
   "scripts": {
@@ -17,7 +17,7 @@
       "main.js",
       "preload.js",
       "core.js",
-      "updater.js",
+      "updater.js", "quickclip.js",
       "src/**/*",
       "build/icon.png"
     ],

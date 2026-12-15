@@ -135,7 +135,7 @@ select option { background: #24253b; }
 /* ---------- vista de lista ---------- */
 .rows { display: flex; flex-direction: column; gap: 10px; }
 .row {
-  --c: #7b6cf6; display: grid; grid-template-columns: 18px auto minmax(140px, 1.2fr) minmax(140px, 1.2fr) 150px 290px;
+  --c: #7b6cf6; display: grid; grid-template-columns: 18px auto minmax(140px, 1.2fr) minmax(140px, 1.2fr) 150px 334px;
   align-items: center; gap: 16px; padding: 14px 16px 14px 12px; border-radius: var(--r);
   background: linear-gradient(90deg, color-mix(in srgb, var(--c) 9%, transparent), var(--glass) 40%);
   border: 1px solid var(--line); transition: border-color .2s, background .2s, transform .25s var(--ease); animation: rise .35s var(--ease) both;
@@ -271,7 +271,7 @@ select option { background: #24253b; }
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.15); border-top-color: var(--lav); animation: spin .8s linear infinite; }
 
 @media (max-width: 1180px) {
-  .row { grid-template-columns: 18px auto minmax(120px, 1fr) 130px 290px; }
+  .row { grid-template-columns: 18px auto minmax(120px, 1fr) 130px 334px; }
   .row .mail { display: none; }
   .hero-actions .btn span { display: none; }
 }
@@ -289,3 +289,16 @@ select option { background: #24253b; }
 .upd p { margin: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
 .upd .bar { width: 320px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
 .upd .bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #6d5ef0, #b8afff); box-shadow: 0 0 14px #7b6cf6; transition: width .25s; }
+.row.on, .card.on { cursor: pointer; }
+.row.on:active, .card.on:active { transform: scale(.985); }
+.card .corner .icon-btn + .icon-btn { margin-left: 2px; }
+.gen { position: relative; display: flex; align-items: center; }
+.gen input { padding-right: 46px; }
+.gen:has(button + button) input { padding-right: 80px; }
+.gen button { position: absolute; right: 8px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); transition: .2s; }
+.gen button + button { right: 8px; } .gen button:has(+ button) { right: 42px; }
+.gen button:hover { color: var(--lav); background: rgba(123,108,246,.15); }
+.gen button:active svg { transform: rotate(90deg); } .gen button svg { width: 17px; height: 17px; transition: transform .25s var(--ease); }
+.who b { display: flex; align-items: center; gap: 6px; }
+.who b .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who b .tag { flex: none; margin-left: 0; vertical-align: 0; }
