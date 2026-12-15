@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Orbit Launcher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <clipPath id="hex" clipPathUnits="objectBoundingBox">
+        <path d="M0.448,0.03 Q0.5,0 0.552,0.03 L0.881,0.22 Q0.933,0.25 0.933,0.31 L0.933,0.69 Q0.933,0.75 0.881,0.78 L0.552,0.97 Q0.5,1 0.448,0.97 L0.119,0.78 Q0.067,0.75 0.067,0.69 L0.067,0.31 Q0.067,0.25 0.119,0.22 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <div class="titlebar"></div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="orb sm"><i class="hexmark"></i></div>
+      <div class="brand-text">Orbit <span>Launcher</span></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-bottom">
+      <button class="btn primary wide" data-act="create"><svg><use href="#i-plus"/></svg>Crear perfil</button>
+      <button class="nav-item" data-view="settings" id="nav-settings"><svg><use href="#i-gear"/></svg><span>Configuración</span><i class="n" id="version"></i></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <header class="hero">
+      <div class="orb lg"><i class="hexmark"></i></div>
+      <div class="hero-text">
+        <h1 id="title">Tus <span>navegadores</span></h1>
+        <div class="pills">
+          <span class="pill" id="count-profiles">0 perfiles</span>
+          <span class="pill live" id="count-open"><i class="dot"></i>0 abiertos</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn primary" data-act="openAll"><svg><use href="#i-play"/></svg><span id="openAllLabel">Abrir todos</span></button>
+        <button class="btn ghost" data-act="closeAll"><svg><use href="#i-stop"/></svg><span>Cerrar todos</span></button>
+      </div>
+    </header>
+
+    <div class="toolbar" id="toolbar">
+      <label class="search"><svg><use href="#i-search"/></svg><input id="q" placeholder="Buscar por nombre, usuario o correo"></label>
+      <div class="select-pill"><svg><use href="#i-sort"/></svg>
+        <select id="sort">
+          <option value="manual">Orden manual</option>
+          <option value="alpha">Alfabético</option>
+          <option value="created">Fecha de creación</option>
+          <option value="lastUsed">Último uso</option>
+        </select>
+      </div>
+      <button class="icon-btn" data-act="refresh" title="Actualizar"><svg><use href="#i-refresh"/></svg></button>
+      <div class="seg" id="viewSeg">
+        <button data-layout="list" title="Vista de lista"><svg><use href="#i-list"/></svg></button>
+        <button data-layout="grid" title="Vista de cuadrícula"><svg><use href="#i-grid"/></svg></button>
+        <i class="seg-thumb"></i>
+      </div>
+      <button class="btn primary" data-act="create"><svg><use href="#i-plus"/></svg>Crear perfil</button>
+    </div>
+
+    <section id="content"></section>
+  </main>
+
+  <div id="modal-root"></div>
+  <div id="menu" class="menu" hidden></div>
+  <div id="toasts"></div>
+  <div id="updating" hidden><div class="upd"><div class="orb lg"><i class="hexmark"></i></div><h2>Actualizando <span>Orbit</span></h2><p id="updText">Descargando…</p><div class="bar"><i id="updBar"></i></div></div></div>
+  <div id="progress" hidden><div class="spinner"></div><span></span></div>
+
+  <svg width="0" height="0" style="position:absolute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 12h12M12 8l4 4-4 4M20 5v14"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-hex" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  </svg>
+  <script src="app.js"></script>
+</body>
+</html>

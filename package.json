@@ -1,0 +1,44 @@
+{
+  "name": "orbit-launcher",
+  "productName": "Orbit Launcher",
+  "version": "1.0.0",
+  "description": "Administrador de múltiples perfiles Chromium independientes",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test-core.js",
+    "dist": "electron-builder --win nsis",
+    "publicar": "node tools/publicar.js"
+  },
+  "build": {
+    "appId": "com.orbit.launcher",
+    "productName": "Orbit Launcher",
+    "files": [
+      "main.js",
+      "preload.js",
+      "core.js",
+      "updater.js",
+      "src/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Orbit-Launcher-Setup.exe",
+      "shortcutName": "Orbit Launcher",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "@puppeteer/browsers": "^3.3.3"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Wylo"
+}
